@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.18)
 project(kernel_img_processing)
 
+# Forzo il percorso di nvcc (per CLion remoto)
+if(NOT DEFINED CMAKE_CUDA_COMPILER)
+    set(CMAKE_CUDA_COMPILER "/data01/inginf2026regkam/cuda-12.5/bin/nvcc")
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 
 include(CheckLanguage)

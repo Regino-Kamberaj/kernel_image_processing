@@ -12,7 +12,7 @@ static const std::string DEFAULT_DEVICE =  "cpu";
 static const int NUM_ITERATIONS = 100;
 static const int BLOCK_SIZE = 16;
 
-static void execute_filter_device(std::string &device, GrayImage &img, GrayImage& output, int block_size) {
+static void execute_box_filter_device(std::string &device, GrayImage &img, GrayImage& output, int block_size) {
     if (device == "cpu") {
         box_blur_cpu(img, output);
     }else if (device == "gpu_naive") {
@@ -27,13 +27,39 @@ static void execute_filter_device(std::string &device, GrayImage &img, GrayImage
     }
 }
 
-static void execute_filter_pgm(std::string &filter, GrayImage &img, GrayImage& output) {
-    if (filter == "box") {
-        box_blur_cpu(img, output);
-    }else if (filter == "gaussian") {
+static void execute_gaussian_filter_device(std::string &device, GrayImage &img, GrayImage& output, int block_size) {
+    if (device == "cpu") {
         gaussian_blur_cpu(img, output);
-    }else if (filter == "sharpen") {
+    }else if (device == "gpu_naive") {
+        gaussian_blur_cuda_naive(img, output, block_size);
+    }else if (device == "gpu_tiled") {
+        gaussian_blur_cuda_tiled(img, output);
+    }else {
+        std::cerr << "Unsupported device." << std::endl;
+        //return 1;
+    }
+}
+
+static void execute_sharpen_filter_device(std::string &device, GrayImage &img, GrayImage& output, int block_size) {
+    if (device == "cpu") {
         sharpen_cpu(img, output);
+    }else if (device == "gpu_naive") {
+        sharpen_cuda_naive(img, output, block_size);
+    }else if (device == "gpu_tiled") {
+        sharpen_cuda_tiled(img, output);
+    }else {
+        std::cerr << "Unsupported device." << std::endl;
+        //return 1;
+    }
+}
+
+static void execute_filter_pgm(std::string &filter, std::string &device, GrayImage &img, GrayImage& output, int block_size) {
+    if (filter == "box") {
+        execute_box_filter_device(device, img, output, block_size);
+    }else if (filter == "gaussian") {
+        execute_gaussian_filter_device(device, img, output, block_size);
+    }else if (filter == "sharpen") {
+        execute_sharpen_filter_device(device, img, output, block_size);
     }else {
         std::cerr << "Unsupported filter." << std::endl;
         //return 1;
@@ -86,11 +112,11 @@ int main(int argc, char** argv) {
 
         GrayImage output;
 
-        execute_filter_device(device, img, output, block_size);
+        execute_filter_pgm(filter, device, img, output, block_size);
 
         auto t0 = std::chrono::steady_clock::now();
         for (int i = 0; i < iterations; ++i) {
-            execute_filter_device(device, img, output, block_size);
+            execute_filter_pgm(filter,device, img, output, block_size);
         }
 
         auto t1 = std::chrono::steady_clock::now();
