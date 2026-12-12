@@ -6,10 +6,10 @@
 #include "../cuda/filters_cuda.h"
 #include "../include/image_io.h"
 
-static const std::string DEFAULT_INPUT =  "../test_images/pbmlib.pgm";
+static const std::string DEFAULT_INPUT =  "../test_images/pbmlib.ppm";
 static const std::string DEFAULT_FILTER=  "box";
-static const std::string DEFAULT_DEVICE =  "cpu";
-static const int NUM_ITERATIONS = 100;
+static const std::string DEFAULT_DEVICE =  "gpu_naive";
+static const int NUM_ITERATIONS = 1;
 static const int BLOCK_SIZE = 16;
 
 static void execute_box_filter_device(std::string &device, GrayImage &img, GrayImage& output, int block_size) {
@@ -21,6 +21,18 @@ static void execute_box_filter_device(std::string &device, GrayImage &img, GrayI
         box_blur_cuda_tiled(img, output);
     }else if (device == "gpu_tiled_optimized") {
         box_blur_cuda_tiled_optimized(img, output);
+    }else {
+        std::cerr << "Unsupported device." << std::endl;
+        //return 1;
+    }
+}
+static void execute_box_filter_device_rgb(std::string &device, RGBImage &img, RGBImage& output, int block_size) {
+    if (device == "cpu") {
+        box_blur_cpu_rgb(img, output);
+    }else if (device == "gpu_naive") {
+        box_blur_cuda_naive_rgb(img, output, 3, block_size);
+    }else if (device == "gpu_tiled") {
+        box_blur_cuda_tiled_rgb(img, output);
     }else {
         std::cerr << "Unsupported device." << std::endl;
         //return 1;
@@ -39,6 +51,18 @@ static void execute_gaussian_filter_device(std::string &device, GrayImage &img, 
         //return 1;
     }
 }
+static void execute_gaussian_filter_device_rgb(std::string &device, RGBImage &img, RGBImage& output, int block_size) {
+    if (device == "cpu") {
+        gaussian_blur_cpu_rgb(img, output);
+    }else if (device == "gpu_naive") {
+        gaussian_blur_cuda_naive_rgb(img, output, 3, block_size);
+    }else if (device == "gpu_tiled") {
+        gaussian_blur_cuda_tiled_rgb(img, output);
+    }else {
+        std::cerr << "Unsupported device." << std::endl;
+        //return 1;
+    }
+}
 
 static void execute_sharpen_filter_device(std::string &device, GrayImage &img, GrayImage& output, int block_size) {
     if (device == "cpu") {
@@ -47,6 +71,18 @@ static void execute_sharpen_filter_device(std::string &device, GrayImage &img, G
         sharpen_cuda_naive(img, output, block_size);
     }else if (device == "gpu_tiled") {
         sharpen_cuda_tiled(img, output);
+    }else {
+        std::cerr << "Unsupported device." << std::endl;
+        //return 1;
+    }
+}
+static void execute_sharpen_filter_device_rgb(std::string &device, RGBImage &img, RGBImage& output, int block_size) {
+    if (device == "cpu") {
+        sharpen_cpu_rgb(img, output);
+    }else if (device == "gpu_naive") {
+        sharpen_cuda_naive_rgb(img, output, block_size);
+    }else if (device == "gpu_tiled") {
+        sharpen_cuda_tiled_rgb(img, output);
     }else {
         std::cerr << "Unsupported device." << std::endl;
         //return 1;
@@ -65,14 +101,13 @@ static void execute_filter_pgm(std::string &filter, std::string &device, GrayIma
         //return 1;
     }
 }
-
-static void execute_filter_ppm(std::string &filter, RGBImage &img, RGBImage& output) {
+static void execute_filter_ppm(std::string &filter, std::string &device, RGBImage &img, RGBImage& output, int block_size) {
     if (filter == "box") {
-        box_blur_cpu_rgb(img, output);
+        execute_box_filter_device_rgb(device, img, output, block_size);
     }else if (filter == "gaussian") {
-        gaussian_blur_cpu_rgb(img, output);
+        execute_gaussian_filter_device_rgb(device, img, output, block_size);
     }else if (filter == "sharpen") {
-        sharpen_cpu_rgb(img, output);
+        execute_sharpen_filter_device_rgb(device, img, output, block_size);
     }else {
         std::cerr << "Unsupported filter." << std::endl;
         //return 1;
@@ -131,7 +166,8 @@ int main(int argc, char** argv) {
             return 1;
 
         std::cout << "Saved " << outname << std::endl;
-    } else if (ext == ".ppm") {
+    }
+    else if (ext == ".ppm") {
         RGBImage img;
         if (!load_RGB_image(filename, img)) {
             return 1;
@@ -141,9 +177,13 @@ int main(int argc, char** argv) {
         << " (max_val=" << img.max_val << ")" << std::endl;
 
         RGBImage output;
+
+        //Ne eseguo una di warm-up (per le malloc)
+        execute_filter_ppm(filter, device, img, output, block_size);
+
         auto t0 = std::chrono::steady_clock::now();
         for (int i = 0; i < iterations; ++i) {
-            execute_filter_ppm(filter, img, output);
+            execute_filter_ppm(filter, device, img, output, block_size);
         }
 
         auto t1 = std::chrono::steady_clock::now();
@@ -158,7 +198,8 @@ int main(int argc, char** argv) {
             return 1;
 
         std::cout << "Saved " << outname << std::endl;
-    } else {
+    }
+    else {
         std::cerr << "Input extension not supported."<<std::endl;
         return 1;
     }

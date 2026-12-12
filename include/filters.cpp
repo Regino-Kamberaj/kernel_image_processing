@@ -145,7 +145,6 @@ void box_blur_cpu_rgb(const RGBImage& input, RGBImage& output, int kernel_size){
                 }
             }
 
-
             int val_r = sum_r / area;
             int val_g = sum_g / area;
             int val_b = sum_b / area;

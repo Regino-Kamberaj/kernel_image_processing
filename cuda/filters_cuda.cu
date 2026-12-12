@@ -5,16 +5,6 @@
 #ifdef __CUDACC__
 #include <cuda_runtime.h>
 
-#define CHECK_CUDA(call) \
-    do { \
-        cudaError_t err = call; \
-        if (err != cudaSuccess) { \
-            std::cerr << "CUDA error " << cudaGetErrorString(err) \
-                 << " at " << __FILE__ << ":" << __LINE__ << std::endl; \
-            exit(EXIT_FAILURE); \
-        } \
-    } while (0)
-
 // ===========================================================
 // BOX BLUR
 // ===========================================================
@@ -82,9 +72,6 @@ void box_blur_cuda_naive(const GrayImage& input, GrayImage& output, int kernel_s
 }
 
 // Kernel tiled => sfrutto meglio la memoria per vari thread
-#define TILE_SIZE 16
-#define HALO 1
-
 __global__ void box_blur_tiled_kernel(const uint8_t* __restrict__ input,
     uint8_t* output, int width, int height) {
     __shared__ uint8_t tile[TILE_SIZE + 2*HALO][TILE_SIZE + 2*HALO]; // aggiungo 1 pixel di bordo per ogni lato
@@ -557,7 +544,6 @@ void sharpen_cuda_tiled(const GrayImage& input, GrayImage& output){
     std::cout << "***** Finished sharpen_cuda_tiled function: "
     << input.width << "x" << input.height << " *****" << std::endl;
 }
-
 
 #else
 void box_blur_cuda_naive(const GrayImage& input, GrayImage& output, int kernel_size, int block_size){

@@ -18,6 +18,7 @@ if(CMAKE_CUDA_COMPILER)
         include/image_io.cpp
         include/filters.cpp
         cuda/filters_cuda.cu
+        cuda/filters_cuda_rgb.cu
     )
 else ()
     set(SOURCES
