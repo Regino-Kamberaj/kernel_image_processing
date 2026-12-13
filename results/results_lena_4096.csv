@@ -1,0 +1,11 @@
+image,filter,device,time_ms
+lena_4096.pgm, box, cpu, 1416.603
+lena_4096.pgm, box, gpu_naive, 10.075
+lena_4096.pgm, box, gpu_tiled, 9.247
+lena_4096.pgm, box, gpu_tiled_optimized, 7.497
+lena_4096.pgm, gaussian, cpu, 1351.792
+lena_4096.pgm, gaussian, gpu_naive, 6.974
+lena_4096.pgm, gaussian, gpu_tiled, 7.554
+lena_4096.pgm, sharpen, cpu, 1481.933
+lena_4096.pgm, sharpen, gpu_naive, 7.107
+lena_4096.pgm, sharpen, gpu_tiled, 7.564

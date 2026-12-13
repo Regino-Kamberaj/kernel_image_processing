@@ -1,0 +1,10 @@
+image,filter,device,time_ms
+blackbuck.ppm, box, cpu, 53.796
+blackbuck.ppm, box, gpu_naive, 2.361
+blackbuck.ppm, box, gpu_tiled, 2.627
+blackbuck.ppm, gaussian, cpu, 48.146
+blackbuck.ppm, gaussian, gpu_naive, 2.593
+blackbuck.ppm, gaussian, gpu_tiled, 2.602
+blackbuck.ppm, sharpen, cpu, 54.836
+blackbuck.ppm, sharpen, gpu_naive, 2.580
+blackbuck.ppm, sharpen, gpu_tiled, 2.572
